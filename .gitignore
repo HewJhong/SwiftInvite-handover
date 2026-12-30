@@ -1,0 +1,147 @@
+# ========================================
+# SENSITIVE FILES - DO NOT COMMIT THESE!
+# ========================================
+
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.development
+
+# Google OAuth credentials
+client_secret.json
+client_secret_*.json
+service-account*.json
+*-credentials.json
+
+# OAuth tokens and session data
+token.json
+token*.json
+*.token
+
+# Database files (contains user data)
+*.db
+*.sqlite
+*.sqlite3
+roster.db
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.cert
+
+# Backup files that might contain sensitive data
+*.bak
+*.backup
+*.old
+*.orig
+
+# ========================================
+# Python
+# ========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ========================================
+# Virtual Environment
+# ========================================
+venv/
+env/
+ENV/
+.venv
+.virtualenv
+pipenv/
+
+# ========================================
+# IDE & Editors
+# ========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+.project
+.pydevproject
+.settings/
+
+# ========================================
+# Logs
+# ========================================
+*.log
+logs/
+*.log.*
+
+# ========================================
+# Testing
+# ========================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ========================================
+# Docker
+# ========================================
+.dockerignore.local
+
+# ========================================
+# OS Files
+# ========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# ========================================
+# Temporary Files
+# ========================================
+*.tmp
+*.temp
+.cache/
+.temp/
+
+# Google Cloud service account keys
+swiftinvite-*.json
+
+# Real member rosters hold personal data
+data/rosters/*.csv
+!data/rosters/roster_template.csv
+!data/rosters/sample_roster.csv
+!data/rosters/test_*.csv

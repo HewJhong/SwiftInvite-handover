@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block title %}Create Invite - SwiftInvite{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="mb-8">
+    <a href="/" class="text-blue-600 hover:text-blue-700 text-sm font-medium mb-2 inline-block">
+        <i class="fas fa-arrow-left mr-1"></i>Back to Dashboard
+    </a>
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Create Calendar Invite</h1>
+    <p class="text-gray-600">Select departments and schedule a meeting with committee members</p>
+</div>
+
+<!-- Main Form -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 max-w-3xl mx-auto">
+    <form id="invite-form" onsubmit="createInvite(event)" class="space-y-6">
+        
+        <!-- Event Title -->
+        <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-heading text-gray-400 mr-2"></i>Event Title *
+            </label>
+            <input 
+                type="text" 
+                id="title" 
+                name="title" 
+                required
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="e.g., Weekly Committee Meeting"
+            >
+        </div>
+        
+        <!-- Date and Time -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="date" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-calendar text-gray-400 mr-2"></i>Date *
+                </label>
+                <input 
+                    type="date" 
+                    id="date" 
+                    name="date" 
+                    required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+            </div>
+            
+            <div>
+                <label for="time" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-clock text-gray-400 mr-2"></i>Time *
+                </label>
+                <input 
+                    type="time" 
+                    id="time" 
+                    name="time" 
+                    required
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+            </div>
+        </div>
+        
+        <!-- Duration -->
+        <div>
+            <label for="duration" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-hourglass-half text-gray-400 mr-2"></i>Duration (minutes) *
+            </label>
+            <select 
+                id="duration" 
+                name="duration_minutes"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60" selected>1 hour</option>
+                <option value="90">1.5 hours</option>
+                <option value="120">2 hours</option>
+                <option value="180">3 hours</option>
+            </select>
+        </div>
+        
+        <!-- Platform -->
+        <div>
+            <label for="platform" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-video text-gray-400 mr-2"></i>Meeting Platform *
+            </label>
+            <select 
+                id="platform" 
+                name="platform"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+                <option value="Google Meet" selected>Google Meet (Auto-generated)</option>
+                <option value="Zoom">Zoom</option>
+                <option value="Discord">Discord</option>
+                <option value="Microsoft Teams">Microsoft Teams</option>
+                <option value="In-Person">In-Person</option>
+            </select>
+        </div>
+        
+        <!-- Description -->
+        <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-align-left text-gray-400 mr-2"></i>Description
+            </label>
+            <textarea 
+                id="description" 
+                name="description" 
+                rows="4"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Add agenda, meeting link, or other details..."
+            ></textarea>
+        </div>
+        
+        <!-- Department Selection -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-3">
+                <i class="fas fa-building text-gray-400 mr-2"></i>Select Departments *
+            </label>
+            
+            {% if departments %}
+                <div class="space-y-2 max-h-64 overflow-y-auto border border-gray-200 rounded-lg p-4" id="departments-container">
+                    {% for parent, children in department_hierarchy.items() %}
+                        {% if children %}
+                            <!-- Parent Department with Children -->
+                            <div class="department-group">
+                                <label class="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition bg-blue-50">
+                                    <input 
+                                        type="checkbox" 
+                                        name="departments" 
+                                        value="{{ parent }}"
+                                        class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded parent-checkbox"
+                                        data-parent="{{ parent }}"
+                                        onchange="handleParentChange(this)"
+                                        {% if preselected_department == parent %}checked{% endif %}
+                                    >
+                                    <span class="ml-3 text-sm font-bold text-gray-900">{{ parent }}</span>
+                                    <span class="ml-auto text-xs text-gray-500">({{ children|length }} sub-departments)</span>
+                                </label>
+                                
+                                <!-- Sub-departments -->
+                                <div class="ml-8 mt-1 space-y-1">
+                                    {% for child in children %}
+                                    <label class="flex items-center p-2 rounded-lg hover:bg-gray-50 cursor-pointer transition">
+                                        <input 
+                                            type="checkbox" 
+                                            name="departments" 
+                                            value="{{ child }}"
+                                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded child-checkbox"
+                                            data-parent="{{ parent }}"
+                                            onchange="handleChildChange(this)"
+                                            {% if preselected_department == child %}checked{% endif %}
+                                        >
+                                        <span class="ml-3 text-sm text-gray-700">{{ child }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- Standalone Department -->
+                            <label class="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition">
+                                <input 
+                                    type="checkbox" 
+                                    name="departments" 
+                                    value="{{ parent }}"
+                                    class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded standalone-checkbox"
+                                    {% if preselected_department == parent %}checked{% endif %}
+                                >
+                                <span class="ml-3 text-sm font-medium text-gray-700">{{ parent }}</span>
+                            </label>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-2 flex items-center justify-between text-sm">
+                    <button 
+                        type="button" 
+                        onclick="selectAllDepartments()"
+                        class="text-blue-600 hover:text-blue-700 font-medium"
+                    >
+                        Select All
+                    </button>
+                    <button 
+                        type="button" 
+                        onclick="deselectAllDepartments()"
+                        class="text-gray-600 hover:text-gray-700 font-medium"
+                    >
+                        Deselect All
+                    </button>
+                </div>
+            {% else %}
+                <div class="border border-gray-200 rounded-lg p-8 text-center text-gray-500">
+                    <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                    <p class="font-medium">No departments available</p>
+                    <p class="text-sm mt-1">Please upload member data first</p>
+                    <a href="/" class="mt-4 inline-block text-blue-600 hover:text-blue-700 text-sm font-medium">
+                        Go to Dashboard →
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Status Message -->
+        <div id="form-status" class="hidden"></div>
+        
+        <!-- Submit Button -->
+        {% if departments %}
+        <div class="flex gap-4">
+            <button 
+                type="submit" 
+                id="submit-btn"
+                class="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            >
+                <i class="fas fa-paper-plane mr-2"></i>Create & Send Invites
+            </button>
+            <button 
+                type="button" 
+                onclick="window.location.href='/'"
+                class="px-6 py-3 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition"
+            >
+                Cancel
+            </button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    
+    function handleParentChange(parentCheckbox) {
+        const parent = parentCheckbox.dataset.parent;
+        const children = document.querySelectorAll(`.child-checkbox[data-parent="${parent}"]`);
+        
+        children.forEach(child => {
+            child.checked = parentCheckbox.checked;
+        });
+    }
+    
+    function handleChildChange(childCheckbox) {
+        const parent = childCheckbox.dataset.parent;
+        const parentCheckbox = document.querySelector(`.parent-checkbox[data-parent="${parent}"]`);
+        const allChildren = document.querySelectorAll(`.child-checkbox[data-parent="${parent}"]`);
+        
+        const allChecked = Array.from(allChildren).every(child => child.checked);
+        const anyChecked = Array.from(allChildren).some(child => child.checked);
+        
+        if (allChecked) {
+            parentCheckbox.checked = true;
+        } else {
+            parentCheckbox.checked = false;
+        }
+    }
+    
+    function selectAllDepartments() {
+        document.querySelectorAll('input[name="departments"]').forEach(cb => {
+            cb.checked = true;
+        });
+    }
+    
+    function deselectAllDepartments() {
+        document.querySelectorAll('input[name="departments"]').forEach(cb => {
+            cb.checked = false;
+        });
+    }
+    
+    async function createInvite(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const selectedDepartments = [];
+        
+        document.querySelectorAll('input[name="departments"]:checked').forEach(cb => {
+            selectedDepartments.push(cb.value);
+        });
+        
+        if (selectedDepartments.length === 0) {
+            showStatus('Please select at least one department', 'error');
+            return;
+        }
+        
+        const data = {
+            title: formData.get('title'),
+            date: formData.get('date'),
+            time: formData.get('time'),
+            duration_minutes: parseInt(formData.get('duration_minutes')),
+            platform: formData.get('platform'),
+            description: formData.get('description') || '',
+            selected_departments: selectedDepartments
+        };
+        
+        const submitBtn = document.getElementById('submit-btn');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating invite...';
+        
+        try {
+            const response = await fetch('/api/create-invite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                showStatus(
+                    `✅ Success! Invite sent to ${result.attendees_count} member(s). 
+                    <a href="${result.event_link}" target="_blank" class="underline ml-2">View Event</a>`,
+                    'success'
+                );
+                
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 3000);
+            } else {
+                showStatus(`❌ Error: ${result.detail}`, 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        } catch (error) {
+            showStatus(`❌ Network error: ${error.message}`, 'error');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    }
+    
+    function showStatus(message, type) {
+        const statusDiv = document.getElementById('form-status');
+        statusDiv.classList.remove('hidden');
+        
+        if (type === 'success') {
+            statusDiv.className = 'p-4 rounded-lg bg-green-50 border border-green-200 text-green-800';
+        } else {
+            statusDiv.className = 'p-4 rounded-lg bg-red-50 border border-red-200 text-red-800';
+        }
+        
+        statusDiv.innerHTML = message;
+        statusDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    
+    {% if preselected_department %}
+    window.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('departments-container');
+        if (container) {
+            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}
