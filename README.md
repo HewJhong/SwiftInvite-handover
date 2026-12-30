@@ -72,3 +72,7 @@ README.md                     This file
 - [docs/codebase-map.md](docs/codebase-map.md) describes the architecture, modules, conventions and gotchas.
 - [docs/department_definitions.md](docs/department_definitions.md) lists the current departments.
 - [data/rosters/README.md](data/rosters/README.md) explains the roster format.
+
+## License
+
+Released under the [MIT License](LICENSE).
